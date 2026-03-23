@@ -1,0 +1,312 @@
+import { Ionicons } from "@expo/vector-icons";
+import React, { useState } from "react";
+import {
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  useColorScheme,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import Colors from "@/constants/colors";
+
+const RECIPES = [
+  {
+    id: "salad",
+    title: "Classic Watercress Salad",
+    time: "10 min",
+    difficulty: "Easy",
+    icon: "leaf" as const,
+    ingredients: [
+      "2 cups fresh watercress",
+      "1 orange, segmented",
+      "¼ red onion, thinly sliced",
+      "2 tbsp olive oil",
+      "1 tbsp lemon juice",
+      "Salt & pepper to taste",
+    ],
+    steps: [
+      "Wash and dry the watercress thoroughly.",
+      "Arrange watercress on a plate with orange segments and red onion.",
+      "Whisk together olive oil, lemon juice, salt and pepper.",
+      "Drizzle dressing over salad just before serving.",
+    ],
+  },
+  {
+    id: "soup",
+    title: "Watercress Soup",
+    time: "25 min",
+    difficulty: "Medium",
+    icon: "restaurant" as const,
+    ingredients: [
+      "4 cups watercress",
+      "2 medium potatoes, diced",
+      "1 onion, chopped",
+      "3 cups vegetable broth",
+      "2 tbsp butter",
+      "Salt & pepper",
+    ],
+    steps: [
+      "Sauté onion in butter until softened, about 5 minutes.",
+      "Add diced potatoes and broth, bring to a boil.",
+      "Simmer 15 minutes until potatoes are tender.",
+      "Add watercress and blend until smooth.",
+      "Season to taste and serve warm.",
+    ],
+  },
+  {
+    id: "smoothie",
+    title: "Green Power Smoothie",
+    time: "5 min",
+    difficulty: "Easy",
+    icon: "nutrition" as const,
+    ingredients: [
+      "1 cup watercress",
+      "1 green apple, cored",
+      "1 banana",
+      "1 cup coconut water",
+      "Juice of ½ lemon",
+      "1 tsp fresh ginger",
+    ],
+    steps: [
+      "Add all ingredients to a high-speed blender.",
+      "Blend on high for 60 seconds until completely smooth.",
+      "Pour over ice and enjoy immediately for maximum nutrition.",
+    ],
+  },
+];
+
+const TIPS = [
+  {
+    icon: "cart" as const,
+    title: "Buying Guide",
+    body: "Choose bunches with vibrant, deep green leaves. Avoid yellowing or wilting. Fresh watercress should smell pleasantly peppery.",
+  },
+  {
+    icon: "snow" as const,
+    title: "Storage",
+    body: "Store unwashed in the fridge with stems submerged in water like flowers, covered loosely. Use within 2–3 days for peak nutrition.",
+  },
+  {
+    icon: "flame" as const,
+    title: "Cooking Tips",
+    body: "Add watercress at the very end of cooking — heat destroys its delicate flavor and reduces vitamins. Raw is always best.",
+  },
+  {
+    icon: "warning" as const,
+    title: "Wild Harvesting Caution",
+    body: "Never eat wild watercress raw — it may carry liver fluke parasites. Always cook wild-harvested watercress thoroughly.",
+  },
+  {
+    icon: "time" as const,
+    title: "Best Time to Eat",
+    body: "Watercress is most nutritious eaten raw and fresh. Try it as a base instead of lettuce, or atop eggs and sandwiches.",
+  },
+];
+
+function RecipeCard({ recipe, C }: { recipe: typeof RECIPES[0]; C: typeof Colors.light }) {
+  const [expanded, setExpanded] = useState(false);
+
+  return (
+    <Pressable
+      style={[styles.recipeCard, { backgroundColor: C.card, borderColor: C.border }]}
+      onPress={() => setExpanded((e) => !e)}
+    >
+      <View style={styles.recipeHeader}>
+        <View style={[styles.recipeIcon, { backgroundColor: C.accentSoft }]}>
+          <Ionicons name={recipe.icon} size={22} color={C.primary} />
+        </View>
+        <View style={styles.recipeMeta}>
+          <Text style={[styles.recipeTitle, { color: C.text, fontFamily: "Inter_600SemiBold" }]}>
+            {recipe.title}
+          </Text>
+          <View style={styles.recipeTags}>
+            <View style={[styles.tag, { backgroundColor: C.backgroundSecondary }]}>
+              <Ionicons name="time-outline" size={12} color={C.textMuted} />
+              <Text style={[styles.tagText, { color: C.textMuted, fontFamily: "Inter_400Regular" }]}>
+                {recipe.time}
+              </Text>
+            </View>
+            <View style={[styles.tag, { backgroundColor: C.backgroundSecondary }]}>
+              <Ionicons name="star-outline" size={12} color={C.textMuted} />
+              <Text style={[styles.tagText, { color: C.textMuted, fontFamily: "Inter_400Regular" }]}>
+                {recipe.difficulty}
+              </Text>
+            </View>
+          </View>
+        </View>
+        <Ionicons
+          name={expanded ? "chevron-up" : "chevron-down"}
+          size={20}
+          color={C.textMuted}
+        />
+      </View>
+
+      {expanded && (
+        <View style={styles.recipeBody}>
+          <View style={[styles.divider, { backgroundColor: C.border }]} />
+
+          <Text style={[styles.subheading, { color: C.textSecondary, fontFamily: "Inter_600SemiBold" }]}>
+            Ingredients
+          </Text>
+          {recipe.ingredients.map((ing) => (
+            <View key={ing} style={styles.ingredientRow}>
+              <View style={[styles.dot, { backgroundColor: C.primary }]} />
+              <Text style={[styles.ingredientText, { color: C.text, fontFamily: "Inter_400Regular" }]}>
+                {ing}
+              </Text>
+            </View>
+          ))}
+
+          <Text style={[styles.subheading, { color: C.textSecondary, fontFamily: "Inter_600SemiBold", marginTop: 12 }]}>
+            Instructions
+          </Text>
+          {recipe.steps.map((step, i) => (
+            <View key={i} style={styles.stepRow}>
+              <View style={[styles.stepNum, { backgroundColor: C.primary }]}>
+                <Text style={[styles.stepNumText, { fontFamily: "Inter_700Bold" }]}>{i + 1}</Text>
+              </View>
+              <Text style={[styles.stepText, { color: C.text, fontFamily: "Inter_400Regular" }]}>
+                {step}
+              </Text>
+            </View>
+          ))}
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+export default function TipsScreen() {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
+  const C = isDark ? Colors.dark : Colors.light;
+  const insets = useSafeAreaInsets();
+  const isWeb = Platform.OS === "web";
+  const topPad = isWeb ? 67 : insets.top;
+
+  return (
+    <View style={[styles.container, { backgroundColor: C.background }]}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingTop: topPad + 16, paddingBottom: insets.bottom + 100 },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={[styles.pageTitle, { color: C.text, fontFamily: "Inter_700Bold" }]}>
+          Tips & Recipes
+        </Text>
+        <Text style={[styles.pageSubtitle, { color: C.textSecondary, fontFamily: "Inter_400Regular" }]}>
+          Make the most of this superfood in your kitchen
+        </Text>
+
+        <Text style={[styles.sectionLabel, { color: C.textMuted, fontFamily: "Inter_600SemiBold" }]}>
+          QUICK TIPS
+        </Text>
+        {TIPS.map((tip) => (
+          <View key={tip.title} style={[styles.tipCard, { backgroundColor: C.card, borderColor: C.border }]}>
+            <View style={[styles.tipIcon, { backgroundColor: C.accentSoft }]}>
+              <Ionicons name={tip.icon} size={20} color={C.primary} />
+            </View>
+            <View style={styles.tipBody}>
+              <Text style={[styles.tipTitle, { color: C.text, fontFamily: "Inter_600SemiBold" }]}>
+                {tip.title}
+              </Text>
+              <Text style={[styles.tipText, { color: C.textSecondary, fontFamily: "Inter_400Regular" }]}>
+                {tip.body}
+              </Text>
+            </View>
+          </View>
+        ))}
+
+        <Text style={[styles.sectionLabel, { color: C.textMuted, fontFamily: "Inter_600SemiBold", marginTop: 8 }]}>
+          RECIPES
+        </Text>
+        {RECIPES.map((recipe) => (
+          <RecipeCard key={recipe.id} recipe={recipe} C={C} />
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  scrollContent: { paddingHorizontal: 20 },
+  pageTitle: { fontSize: 34, letterSpacing: -0.5, marginBottom: 4 },
+  pageSubtitle: { fontSize: 15, marginBottom: 24 },
+  sectionLabel: { fontSize: 11, letterSpacing: 1.5, marginBottom: 12 },
+  tipCard: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 14,
+    padding: 16,
+    borderRadius: 16,
+    borderWidth: 1,
+    marginBottom: 10,
+  },
+  tipIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+  },
+  tipBody: { flex: 1, gap: 5 },
+  tipTitle: { fontSize: 15 },
+  tipText: { fontSize: 14, lineHeight: 20 },
+  recipeCard: {
+    borderRadius: 18,
+    borderWidth: 1,
+    padding: 16,
+    marginBottom: 12,
+  },
+  recipeHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+  },
+  recipeIcon: {
+    width: 46,
+    height: 46,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+  },
+  recipeMeta: { flex: 1, gap: 6 },
+  recipeTitle: { fontSize: 16 },
+  recipeTags: { flexDirection: "row", gap: 8 },
+  tag: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
+  },
+  tagText: { fontSize: 12 },
+  recipeBody: { marginTop: 0 },
+  divider: { height: 1, marginVertical: 14 },
+  subheading: { fontSize: 13, letterSpacing: 0.3, marginBottom: 8 },
+  ingredientRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 6 },
+  dot: { width: 6, height: 6, borderRadius: 3 },
+  ingredientText: { fontSize: 14, flex: 1 },
+  stepRow: { flexDirection: "row", alignItems: "flex-start", gap: 12, marginBottom: 10 },
+  stepNum: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+    marginTop: 1,
+  },
+  stepNumText: { fontSize: 12, color: "#fff" },
+  stepText: { fontSize: 14, lineHeight: 20, flex: 1 },
+});
