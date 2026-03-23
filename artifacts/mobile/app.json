@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Watercress Benefits",
-    "slug": "mobile",
+    "name": "Health Benefits of Watercress",
+    "slug": "healthbenefitsofwatercress",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "mobile",
+    "scheme": "healthbenefitsofwatercress",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
@@ -14,9 +14,12 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": false
+      "supportsTablet": false,
+      "bundleIdentifier": "com.healthbenefitsofwatercress.app"
     },
-    "android": {},
+    "android": {
+      "package": "com.healthbenefitsofwatercress.app"
+    },
     "web": {
       "favicon": "./assets/images/icon.png"
     },
